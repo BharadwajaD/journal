@@ -1,8 +1,3 @@
----
-layout: default
-title: LLM Inference Engine
----
-
 # LLM Inference Engine
 
 *I am not fascinated by what LLMs can do, rather by how LLMs do it.*

@@ -1,0 +1,34 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="Zgd_CbFYdihEjNQmwF92">
+    <mxGraphModel dx="1390" dy="860" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Backend ( fpga, simx .. )&amp;nbsp; Driver" vertex="1">
+          <mxGeometry height="78" width="497" x="182" y="389" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="OpenCL" vertex="1">
+          <mxGeometry height="60" width="120" x="182" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="HIP ( AMD ) / CUDA" vertex="1">
+          <mxGeometry height="60" width="120" x="305" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Vulkan" vertex="1">
+          <mxGeometry height="60" width="120" x="429" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Native Vortex code" vertex="1">
+          <mxGeometry height="60" width="120" x="555" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Kernel code" vertex="1">
+          <mxGeometry height="60" width="252.5" x="178" y="247" as="geometry" />
+        </mxCell>
+        <mxCell id="TgABWsvCuF9SFwYMU8WT-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Hardware" vertex="1">
+          <mxGeometry height="78" width="497" x="182" y="472" as="geometry" />
+        </mxCell>
+        <mxCell id="o7blxKDSTKZmEVbagE_S-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Kernel code" vertex="1">
+          <mxGeometry height="60" width="230" x="440" y="247" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

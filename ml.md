@@ -1,10 +1,3 @@
----
-layout: default
-title: ML Notes
----
-
-# ML Notes
-
 ## Low level 
 
 - kernals
