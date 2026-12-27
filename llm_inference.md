@@ -52,7 +52,7 @@ $$\text{inv_rms}_i = \frac{1}{\sqrt{\frac{1}{896}\sum_{j=1}^{896} X_{ij}^2 + \ep
 
 `BatchNorm → LayerNorm → RMSNorm Ref: [](https://sebastianraschka.com/faq/docs/rmsnorm-vs-layernorm.html)`
 
-#### 2. Query, Key, Value
+#### 2. Query, Key, Value and Attention
 
 $$Q = \hat{X} W_Q^T + b_Q \in \mathbb{R}^{n_t \times 896} \\
 K = \hat{X} W_K^T + b_K \in \mathbb{R}^{n_t \times 128} \\
@@ -75,16 +75,16 @@ $M$ is the causal mask: token $x$ attends only to itself and previous tokens; at
 
 Heads are column slices of one matrix:
 
-$$Q = [Q_0, Q_1, \dots, Q_{13}] \\
-Q_i = Q[:, \ i d_k : (i+1) d_k] \in \mathbb{R}^{n_t \times 64}$$.
+$$Q &= [Q_0, Q_1, \dots, Q_{13}] \\
+Q_i &= Q[:, \ i d_k : (i+1) d_k] \in \mathbb{R}^{n_t \times 64}$$.
 
 **Grouped Query Attention**: Instead of having each Key and Value for each query head, query heads share a smaller set of key/value heads.\
-$$Q = [Q_0, Q_1, Q_2, Q_3] \\
-K = [K_0, K_1] $$
+$$Q &= [Q_0, Q_1, Q_2, Q_3] \\
+K &= [K_0, K_1] $$
 
-$Q_0, Q_1$ use $K_0$; $Q_2, Q_3$ use $K_1$.
+$Q_0, Q_1$ use $K_0$ and $Q_2, Q_3$ use $K_1$.
 
-Qwen2.5 0.5B: 14 query heads, 2 KV heads → 7 query heads per KV head.
+Qwen2.5 0.5B has 14 query heads and 2 KV heads, and 7 query heads per KV head.
 
 For each query head $Q_h$ (paired to its KV head $K_h, V_h$ via grouped-query attention):
 
@@ -131,3 +131,8 @@ The next token is chosen by argmax:
 $$\text{next_token} = \arg\max_{v \in \text{vocab}} \; \text{logit}_v$$
 
 The chosen token is appended to the input, and the process repeats to generate one token at a time.
+
+
+#### 6. Next steps
+
+Thanks for going through this write up. Next writeup is on exploring different versions of matMul kernels on simx of vortex gpgpu. ()[./vortex_kernel.md]
