@@ -41,7 +41,8 @@ Qwen2.5 0.5B has 24 layers, and each layer has 14 query heads, 2 key/value heads
 
 #### 1. RMSNorm
 
-Normalization brings all features to the same scale. \
+Normalization brings all features to the same scale. 
+
 RMSNorm divides each token's embedding by its root mean square, then scales each feature by a learned weight `input_layernorm_weight`.
 
 Per token (row $i$), as in `rmsNorm`:
@@ -49,8 +50,7 @@ Per token (row $i$), as in `rmsNorm`:
 $$\text{inv_rms}_i = \frac{1}{\sqrt{\frac{1}{896}\sum_{j=1}^{896} X_{ij}^2 + \epsilon}}\\
 \qquad \hat{X}_{ij} = X_{ij} \cdot \text{inv_rms}_i \cdot \text{input_layernorm_weight}_j$$
 
-Lineage: BatchNorm → LayerNorm → RMSNorm (LayerNorm without mean-centering).\
-Ref: https://sebastianraschka.com/faq/docs/rmsnorm-vs-layernorm.html
+`BatchNorm → LayerNorm → RMSNorm Ref: [](https://sebastianraschka.com/faq/docs/rmsnorm-vs-layernorm.html)`
 
 #### 2. Query, Key, Value
 
@@ -61,8 +61,9 @@ V = \hat{X} W_V^T + b_V \in \mathbb{R}^{n_t \times 128}$$
 The bias ($1 \times n$) is added to every row.
 
 **Attention**: For a given query, how close each token's key is to that token; closer keys contribute more of their values.\
-*Example*: In *"a big red puppy"*, if the query from "puppy" asks about color, the key of "red" should be closer than the keys of "big" and "a".\
-$W_Q$ and $W_K$ learn to encode this.
+*Example*: In *"a big red puppy"*, if the query from "puppy" asks about color, the key of "red" should be closer than the keys of "big" and "a".
+
+$W_Q$ and $W_K$ matrices are trained to encode this.
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + M\right) V \\
 \qquad M_{xy} = \begin{cases} 0 & y \le x \\ -\infty & y > x \end{cases}$$
@@ -74,40 +75,33 @@ $M$ is the causal mask: token $x$ attends only to itself and previous tokens; at
 
 Heads are column slices of one matrix:
 
-$$Q = [Q_0, Q_1, \dots, Q_{13}]$$, $$Q_i = Q[:, \ i d_k : (i+1) d_k] \in \mathbb{R}^{n_t \times 64}$$.
+$$Q = [Q_0, Q_1, \dots, Q_{13}] \\
+Q_i = Q[:, \ i d_k : (i+1) d_k] \in \mathbb{R}^{n_t \times 64}$$.
 
 **Grouped Query Attention**: Instead of having each Key and Value for each query head, query heads share a smaller set of key/value heads.\
-*Example*: $Q = [Q_0, Q_1, Q_2, Q_3]$ and $K = [K_0, K_1]$ → $Q_0, Q_1$ use $K_0$; $Q_2, Q_3$ use $K_1$.
+$$Q = [Q_0, Q_1, Q_2, Q_3] \\
+K = [K_0, K_1] $$
 
-Qwen2.5 0.5B: 14 query heads, 2 KV heads → 7 query heads per KV head. Query head $i$ uses KV head (`k_idx`):
+$Q_0, Q_1$ use $K_0$; $Q_2, Q_3$ use $K_1$.
 
-#### 3. RoPE
-
-**Rotary Position Embeddings** encode position of embedding by rotating query and key vectors inside self-attention. \
-Instead of adding position as an offset, RoPE rotates each vector by a position-dependent angle and since both the query and key are rotated by the same amount, their dot product ends up reflecting the *relative* distance between tokens and the model learns to attend based on how far apart tokens are, not where they absolutely sit.\
-Each head vector is split into pairs, and every pair is rotated in its own 2-D plane by an angle that grows with position. Qwen2.5 0.5B uses `head_dim = 64` and `ROPE_THETA = 1,000,000`.
-
-#### 4. Attention
-
-**Definition**: For a given query, attention measures how close each token's key is to it; closer keys contribute more of their values.
-
-Treat the full $Q, K, V$ as column blocks of heads:
-
-$$Q = [Q_0, Q_1, \dots, Q_{13}], \quad Q_h = Q[:,\; h\,d_k : (h+1)\,d_k]$$
+Qwen2.5 0.5B: 14 query heads, 2 KV heads → 7 query heads per KV head.
 
 For each query head $Q_h$ (paired to its KV head $K_h, V_h$ via grouped-query attention):
 
 $$\text{Attention}(Q_h, K_h, V_h) = \text{softmax}\left(\frac{Q_h K_h^T}{\sqrt{d_k}} + M\right) V_h$$
 
-$M$ is the causal mask — token $x$ attends only to itself and earlier tokens, so future keys get $-\infty$ (softmax turns them to zero) and scores are scaled by $\sqrt{d_k} = 8$.
+Scores are scaled by $\sqrt{d_k} = 8$. The head outputs are concatenated back into one matrix, projected through $W_O$, and added to the input as a residual connection.
 
-The head outputs are concatenated back into one matrix, projected through $W_O$, and added to the input as a residual connection.
-$$
-//todo: write math equation here
-$$
+#### 3. RoPE
+
+**Rotary Position Embeddings** encode position of embedding by rotating query and key vectors inside self-attention. 
+
+Instead of adding position as an offset, RoPE rotates each vector by a position-dependent angle and since both the query and key are rotated by the same amount, their dot product ends up reflecting the *relative* distance between tokens and the model learns to attend based on how far apart tokens are, not where they absolutely sit.
+
+Each head vector is split into pairs, and every pair is rotated in its own 2-D plane by an angle that grows with position. Qwen2.5 0.5B uses `head_dim = 64` and `ROPE_THETA = 1,000,000`.
 
 
-#### 5. MLP - Multi Layer Perceptron
+#### 4. MLP - Multi Layer Perceptron
 
 **Definition**: After self-attention passes information across tokens, the MLP adds general knowledge ( facts ) to each token embedding.
 
@@ -124,7 +118,7 @@ where $\sigma$ is the sigmoid. In the gated MLP it controls how much of the "up"
 The result is added back to the input as a residual connection. The intermediate dimension (4864) is wider than the hidden dimension (896), giving the network room to store and retrieve factual knowledge — which is why the MLP handles things like *"the sun rises in the east"* while attention handles context like *"state" referring to Arunachal Pradesh*.
 
 
-#### 6. Next Token Generation
+#### 5. Next Token Generation
 
 After passing through all the transformer layers, the embedding of the last token carries the distilled information of the entire input — the contextual relationships captured by self-attention and the factual knowledge added by the MLPs across every layer and hence last token's embedding is used to predict next token.
 
