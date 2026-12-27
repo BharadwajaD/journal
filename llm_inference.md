@@ -35,7 +35,7 @@ Qwen2.5 0.5B has 24 layers, and each layer has 14 query heads, 2 key/value heads
 | `mlp.down_proj.weight` | [896, 4864] |
 
 **Input**: $X$ — embeddings outputed by the previous layer.\
-**Output**: $X$ — embeddings updated with self attention and learned knowledge facts.\
+**Output**: $X$ — embeddings updated with self attention and learned knowledge facts.
 
 `Input -> RMSNorm -> Building Query, Key and Value matrices -> RoPE -> Attention -> MultiLayer Perceptron`
 
@@ -46,9 +46,7 @@ Qwen2.5 0.5B has 24 layers, and each layer has 14 query heads, 2 key/value heads
 
 Per token (row $i$), as in `rmsNorm`:
 
-```
 $$\text{inv_rms}_i = \frac{1}{\sqrt{\frac{1}{896}\sum_{j=1}^{896} X_{ij}^2 + \epsilon}}, \qquad \hat{X}_{ij} = X_{ij} \cdot \text{inv_rms}_i \cdot \text{input_layernorm_weight}_j$$
-```
 
 - Lineage: BatchNorm → LayerNorm → RMSNorm (LayerNorm without mean-centering).
 - Ref: https://sebastianraschka.com/faq/docs/rmsnorm-vs-layernorm.html
@@ -67,11 +65,10 @@ The bias ($1 \times n$) is added to every row.
 - *Example*: In *"a big red puppy"*, if the query from "puppy" asks about color, the key of "red" should be closer than the keys of "big" and "a".\
 - $W_Q$ and $W_K$ learn to encode this.
 
-```
-$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + M\right) V$$ \
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + M\right) V$$
 $$\qquad M_{xy} = \begin{cases} 0 & y \le x \\ -\infty & y > x \end{cases}$$
+
 $M$ is the causal mask: token $x$ attends only to itself and previous tokens; attention of further tokens for this token should be $-\infty$ ; puppy doesn't attend to red.
-```
 
 - **Multi-Head Attention**: Multiple heads, each with its own query/key/value, capture different relations in parallel.\
 *Example*: Color is one head; size is another, where the key of "big" is closer than "red" or "a".\
