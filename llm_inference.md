@@ -73,12 +73,13 @@ $M$ is the causal mask: token $x$ attends only to itself and previous tokens; at
 **Multi-Head Attention**: Multiple heads, each with its own query/key/value, capture different relations in parallel.\
 *Example*: Color is one head; size is another, where the key of "big" is closer than "red" or "a".
 
-Heads are column slices of one matrix:
+Heads are column slices of one matrix
 
 $$Q &= [Q_0, Q_1, \dots, Q_{13}] \\
 Q_i &= Q[:, \ i d_k : (i+1) d_k] \in \mathbb{R}^{n_t \times 64}$$.
 
-**Grouped Query Attention**: Instead of having each Key and Value for each query head, query heads share a smaller set of key/value heads.\
+**Grouped Query Attention**: Instead of having each Key and Value for each query head, query heads share a smaller set of key/value heads.
+
 $$Q &= [Q_0, Q_1, Q_2, Q_3] \\
 K &= [K_0, K_1] $$
 
@@ -135,4 +136,4 @@ The chosen token is appended to the input, and the process repeats to generate o
 
 #### 6. Next steps
 
-Thanks for going through this write up. Next writeup is on exploring different versions of matMul kernels on simx of vortex gpgpu. ()[./vortex_kernel.md]
+Thanks for going through this write up. Next writeup is on exploring different versions of matMul kernels on simx of vortex gpgpu. (vortex kernel)[./vortex_kernel.md]
